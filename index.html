@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrar · Mercado Demo</title><link rel="stylesheet" href="assets/style.css"><script src="assets/app.js"></script></head>
+<body>
+<main>
+  <div class="card login">
+    <h1>Mercado<span style="color:var(--accent)">Demo</span></h1>
+    <p class="muted">Portal fictício de pedidos para testar automações. Use qualquer usuário e a senha <code>demo123</code>.</p>
+    <form id="form-login" novalidate>
+      <label for="usuario">Usuário</label>
+      <input type="text" id="usuario" name="usuario" autocomplete="username" placeholder="seu nome">
+      <label for="senha">Senha</label>
+      <input type="password" id="senha" name="senha" autocomplete="current-password">
+      <label for="estado">Estado</label>
+      <select id="estado" name="estado">
+        <option value="">Selecione…</option><option value="SP">São Paulo</option><option value="RJ">Rio de Janeiro</option><option value="MG">Minas Gerais</option><option value="BA">Bahia</option><option value="PR">Paraná</option>
+      </select>
+      <label class="inline"><input type="checkbox" id="lembrar" name="lembrar"> Lembrar de mim</label>
+      <div style="margin-top:16px"><button class="btn primary" type="submit" data-testid="entrar">Entrar</button></div>
+      <div id="erro" class="msg erro" role="alert" hidden></div>
+    </form>
+  </div>
+</main>
+<script>
+  if (Demo.user()) location.replace('painel.html')
+  document.getElementById('form-login').addEventListener('submit', (e) => {
+    e.preventDefault()
+    const nome = document.getElementById('usuario').value.trim()
+    const senha = document.getElementById('senha').value
+    const erro = document.getElementById('erro')
+    if (!nome || senha !== 'demo123') { erro.textContent = !nome ? 'Informe o usuário.' : 'Senha incorreta. Dica: demo123'; erro.hidden = false; return }
+    localStorage.setItem('demo.sessao', JSON.stringify({ nome, estado: document.getElementById('estado').value, lembrar: document.getElementById('lembrar').checked }))
+    const volte = new URLSearchParams(location.search).get('volte')
+    location.href = volte && /^[\w.-]+\.html(\?[\w=&%.-]*)?$/.test(volte) ? volte : 'painel.html'
+  })
+</script>
+</body></html>

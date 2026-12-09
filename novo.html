@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Novo pedido · Mercado Demo</title><link rel="stylesheet" href="assets/style.css"><script src="assets/app.js"></script></head>
+<body>
+<script>Demo.requireLogin(); Demo.header('novo')</script>
+<main>
+  <h1>Novo pedido</h1>
+  <p class="muted">O resultado do envio varia de propósito (<span class="tag">sucesso</span>, <span class="tag">recusado</span> ou <span class="tag">demorado</span>), para você criar uma decisão com caminhos. Para fixar um resultado, abra a página com <code>?resultado=ok</code>, <code>recusado</code> ou <code>demorado</code>.</p>
+  <form class="card" id="form-pedido" novalidate>
+    <label for="cliente">Cliente</label>
+    <input type="text" id="cliente" name="cliente" required>
+    <label for="produto">Produto</label>
+    <select id="produto" name="produto" required>
+      <option value="">Selecione…</option><option value="cafe">Café especial 500 g</option><option value="cha">Chá verde 100 g</option><option value="caneca">Caneca de cerâmica</option>
+    </select>
+    <label for="quantidade">Quantidade</label>
+    <input type="number" id="quantidade" name="quantidade" min="1" max="99" value="1">
+    <label for="entrega">Data de entrega</label>
+    <input type="date" id="entrega" name="entrega">
+    <fieldset style="border:none;padding:0;margin:12px 0 0"><legend style="font-weight:600;font-size:14px">Tipo de frete</legend>
+      <label class="inline"><input type="radio" name="frete" value="normal" checked> Normal</label>
+      <label class="inline"><input type="radio" name="frete" value="expresso" id="expresso"> Expresso</label>
+    </fieldset>
+    <label for="anexo">Anexo (nota ou comprovante)</label>
+    <input type="file" id="anexo" name="anexo">
+    <label class="inline"><input type="checkbox" id="termos" name="termos" required> Li e aceito os termos</label>
+    <div style="margin-top:16px"><button class="btn primary" type="submit" id="enviar">Enviar pedido</button></div>
+    <div id="resultado" role="status" aria-live="polite"></div>
+  </form>
+</main>
+<script>
+  const form = document.getElementById('form-pedido'), res = document.getElementById('resultado')
+  form.addEventListener('submit', (e) => {
+    e.preventDefault()
+    const faltando = ['cliente', 'produto'].filter((id) => !document.getElementById(id).value).concat(document.getElementById('termos').checked ? [] : ['termos'])
+    if (faltando.length) { res.className = 'msg erro'; res.textContent = 'Preencha: ' + faltando.join(', ') + '.'; return }
+    const fixo = new URLSearchParams(location.search).get('resultado')
+    const sorte = fixo || ['ok', 'recusado', 'demorado'][Math.floor(Math.random() * 3)]
+    const numero = 5000 + Math.floor(Math.random() * 4000)
+    const anexo = document.getElementById('anexo').files[0]
+    const ok = () => { res.className = 'msg ok'; res.innerHTML = 'Pedido <strong id="numero">' + numero + '</strong> criado' + (anexo ? ' com o anexo ' + Demo.esc(anexo.name) : '') + '.' }
+    document.getElementById('enviar').disabled = true
+    if (sorte === 'recusado') { res.className = 'msg erro'; res.textContent = 'Pedido recusado: estoque insuficiente.'; document.getElementById('enviar').disabled = false }
+    else if (sorte === 'demorado') { res.className = 'msg info'; res.innerHTML = '<span class="spinner"></span> Processando pedido…'; setTimeout(ok, 2500) }
+    else ok()
+  })
+  Demo.footer()
+</script>
+</body></html>

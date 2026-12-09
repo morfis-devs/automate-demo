@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Relatórios · Mercado Demo</title><link rel="stylesheet" href="assets/style.css"><script src="assets/app.js"></script></head>
+<body>
+<script>Demo.requireLogin(); Demo.header('spa')</script>
+<main>
+  <h1>Relatórios</h1>
+  <p class="muted">Esta página troca de conteúdo sem recarregar (aplicação de página única).</p>
+  <div class="card">
+    <nav style="display:flex;gap:8px;margin-bottom:12px" aria-label="Relatórios">
+      <a class="btn" href="#/resumo" data-rota>Resumo</a>
+      <a class="btn" href="#/vendas" data-rota>Vendas do mês</a>
+      <button class="btn" type="button" id="historico">Histórico (History API)</button>
+    </nav>
+    <section id="conteudo" aria-live="polite"></section>
+  </div>
+</main>
+<script>
+  const conteudo = document.getElementById('conteudo')
+  function mostrar(rota) {
+    if (rota === '/vendas') {
+      conteudo.innerHTML = '<p><span class="spinner"></span> Gerando relatório…</p>'
+      setTimeout(() => { if (location.hash === '#/vendas') conteudo.innerHTML = '<h2 id="relatorio-pronto">Relatório pronto</h2><p>Total vendido: <strong id="total-vendas">R$ 18.420,00</strong></p>' }, 1500)
+    } else if (rota === '/historico') {
+      conteudo.innerHTML = '<h2>Histórico</h2><p>Últimos 6 meses estáveis.</p>'
+    } else {
+      conteudo.innerHTML = '<h2>Resumo</h2><p>12 pedidos abertos · 3 aprovados hoje.</p>'
+    }
+  }
+  window.addEventListener('hashchange', () => mostrar(location.hash.slice(1)))
+  document.getElementById('historico').addEventListener('click', () => { history.pushState({}, '', '?aba=historico#/historico'); mostrar('/historico') })
+  window.addEventListener('popstate', () => mostrar(location.hash.slice(1)))
+  mostrar(location.hash.slice(1) || '/resumo')
+  Demo.footer()
+</script>
+</body></html>

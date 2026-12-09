@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel · Mercado Demo</title><link rel="stylesheet" href="assets/style.css"><script src="assets/app.js"></script></head>
+<body>
+<script>Demo.requireLogin(); Demo.header('painel')</script>
+<main>
+  <h1 id="boas-vindas"></h1>
+  <p class="muted">Passe o mouse em <b>Pedidos</b> no menu para ver as opções.</p>
+  <div class="grid">
+    <div class="card"><h2>Pedidos abertos</h2><p id="abertos" style="font-size:28px;font-weight:800;margin:0">12</p></div>
+    <div class="card fav" id="favorito" title="Clique duas vezes para favoritar"><h2><span class="star">★</span> Favorito</h2><p class="muted" id="fav-status">Clique duas vezes para favoritar este painel.</p></div>
+    <div class="card"><h2>Ações rápidas</h2>
+      <button class="btn" type="button" id="acoes">Mais opções</button>
+      <p class="muted" style="font-size:13px">Clique com o botão direito em “Mais opções”.</p>
+      <div id="aviso" class="msg info" role="status" hidden></div>
+    </div>
+  </div>
+  <div class="card"><h2>Ajuda</h2><p>Precisa de ajuda? <a id="abrir-ajuda" href="ajuda.html" target="_blank" rel="opener">Abrir a central de ajuda em nova aba</a>.</p></div>
+</main>
+<div class="ctx" id="menu-ctx" role="menu"><button role="menuitem" data-op="csv">Exportar CSV</button><button role="menuitem" data-op="pdf">Imprimir resumo</button></div>
+<script>
+  const u = Demo.user()
+  if (u) document.getElementById('boas-vindas').textContent = 'Olá, ' + u.nome + '!'
+  const fav = document.getElementById('favorito')
+  fav.addEventListener('dblclick', () => { fav.classList.toggle('on'); document.getElementById('fav-status').textContent = fav.classList.contains('on') ? 'Painel favoritado.' : 'Clique duas vezes para favoritar este painel.' })
+  const ctx = document.getElementById('menu-ctx'), aviso = document.getElementById('aviso')
+  document.getElementById('acoes').addEventListener('contextmenu', (e) => { e.preventDefault(); ctx.style.left = e.clientX + 'px'; ctx.style.top = e.clientY + 'px'; ctx.style.display = 'flex' })
+  ctx.addEventListener('click', (e) => { const op = e.target.dataset.op; if (!op) return; ctx.style.display = 'none'; aviso.textContent = op === 'csv' ? 'Exportação CSV gerada.' : 'Resumo enviado para impressão.'; aviso.hidden = false })
+  document.addEventListener('click', (e) => { if (!ctx.contains(e.target)) ctx.style.display = 'none' })
+  Demo.footer()
+</script>
+</body></html>

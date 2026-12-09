@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ajuda · Mercado Demo</title><link rel="stylesheet" href="assets/style.css"></head>
+<body>
+<main>
+  <div class="card">
+    <h1>Central de ajuda</h1>
+    <p id="nota">Para aprovar um pedido, abra a lista e clique em <b>Aprovar</b>.</p>
+    <p class="muted" id="origem"></p>
+    <button class="btn" type="button" id="entendi">Entendi</button>
+    <div id="ok" class="msg ok" role="status" hidden>Obrigado! Pode fechar esta aba.</div>
+  </div>
+</main>
+<script>
+  document.getElementById('origem').textContent = window.opener ? 'Aberta a partir do painel.' : 'Aberta diretamente.'
+  document.getElementById('entendi').addEventListener('click', () => { document.getElementById('ok').hidden = false })
+</script>
+</body></html>

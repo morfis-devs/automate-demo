@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pedidos · Mercado Demo</title><link rel="stylesheet" href="assets/style.css"><script src="assets/app.js"></script></head>
+<body>
+<script>Demo.requireLogin(); Demo.header('pedidos')</script>
+<main>
+  <h1>Pedidos</h1>
+  <div class="card">
+    <form id="form-busca" style="display:flex;gap:8px" role="search">
+      <input type="search" id="busca" name="busca" placeholder="Buscar por cliente ou número" aria-label="Buscar pedidos">
+      <button class="btn primary" type="submit" id="buscar">Buscar</button>
+    </form>
+    <p class="muted" id="total" role="status"></p>
+    <ul class="pedidos" id="lista"></ul>
+    <p id="mais" class="muted" style="text-align:center"><span class="spinner"></span> Carregando mais pedidos…</p>
+  </div>
+  <div class="card">
+    <h2>Prioridade de entrega</h2>
+    <p class="muted">Arraste para reordenar.</p>
+    <ul class="prio" id="prioridade">
+      <li draggable="true" data-id="norte">Região Norte</li><li draggable="true" data-id="sul">Região Sul</li><li draggable="true" data-id="leste">Região Leste</li>
+    </ul>
+    <p class="muted" id="ordem" role="status"></p>
+  </div>
+</main>
+<script>
+  const CLIENTES = ['Ana Souza', 'Bruno Lima', 'Carla Dias', 'Diego Alves', 'Elisa Rocha', 'Fábio Nunes', 'Gabi Torres', 'Hugo Melo', 'Íris Prado', 'João Reis', 'Karen Luz', 'Leo Matos']
+  const todos = CLIENTES.map((c, i) => ({ n: 1001 + i, cliente: c, valor: 50 + ((i * 37) % 400), status: 'Aguardando' }))
+  let filtro = '', mostrados = 5
+  const lista = document.getElementById('lista'), mais = document.getElementById('mais')
+  function render() {
+    const vis = todos.filter((p) => !filtro || (p.cliente + ' ' + p.n).toLowerCase().includes(filtro))
+    lista.innerHTML = vis.slice(0, mostrados).map((p) => `<li class="pedido${p.status === 'Aprovado' ? ' aprovado' : ''}" data-id="${p.n}"><strong>#${p.n}</strong> <span class="cliente">${Demo.esc(p.cliente)}</span> <span class="muted">R$ ${p.valor},00</span><span class="st">${p.status}</span>${p.status === 'Aprovado' ? '' : '<button class="btn aprovar" type="button">Aprovar</button>'}</li>`).join('')
+    document.getElementById('total').textContent = vis.length + (vis.length === 1 ? ' pedido encontrado' : ' pedidos encontrados')
+    mais.hidden = mostrados >= vis.length
+  }
+  lista.addEventListener('click', (e) => { if (!e.target.classList.contains('aprovar')) return; const n = Number(e.target.closest('.pedido').dataset.id); todos.find((p) => p.n === n).status = 'Aprovado'; render() })
+  document.getElementById('form-busca').addEventListener('submit', (e) => { e.preventDefault(); filtro = document.getElementById('busca').value.trim().toLowerCase(); mostrados = 5; render() })
+  // Rolagem infinita: ao ver o fim da lista, carrega mais 4 depois de um pequeno atraso.
+  new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting) && !mais.hidden) setTimeout(() => { mostrados += 4; render() }, 600) }).observe(mais)
+  // Arrastar e soltar para reordenar a prioridade.
+  const prio = document.getElementById('prioridade'); let arrastando = null
+  const ordem = () => { document.getElementById('ordem').textContent = 'Ordem: ' + [...prio.children].map((li) => li.textContent).join(' › ') }
+  prio.addEventListener('dragstart', (e) => { arrastando = e.target; e.dataTransfer.setData('text/plain', e.target.dataset.id) })
+  prio.addEventListener('dragover', (e) => { e.preventDefault(); const li = e.target.closest('li'); [...prio.children].forEach((x) => x.classList.toggle('over', x === li)) })
+  prio.addEventListener('drop', (e) => { e.preventDefault(); const li = e.target.closest('li'); if (li && arrastando && li !== arrastando) prio.insertBefore(arrastando, li); [...prio.children].forEach((x) => x.classList.remove('over')); ordem() })
+  render(); ordem(); Demo.footer()
+</script>
+</body></html>
